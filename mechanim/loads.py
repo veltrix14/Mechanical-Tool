@@ -1,4 +1,91 @@
 """Load symbols. They only draw; the numbers belong in analysis.py."""
-# TODO: PointLoadArrow(VGroup)  - arrow ending at a tip point, optional label
-# TODO: UniformLoad(VGroup)     - row of arrows between two points + top line + label
-# Ideas for later: MomentLoad (curved arrow), TriangularLoad
+
+from manim import *
+
+class PointLoadArrow(VGroup):
+    """Arrow symbol for a point load, with an optional label above it.
+
+    The arrow is drawn pointing down with its tip at ORIGIN, then rotated
+    by `angle` about the tip and moved so the tip lands on `point`.
+
+    Args:
+        point: where the tip of the arrow goes (where the load acts).
+        length: length of the arrow (scene units).
+        angle: rotation about the tip in radians; 0 points straight down.
+        color: colour of the arrow and label.
+        label: optional LaTeX string, e.g. r"F = 20\\,\\text{N}".
+
+    Attributes:
+        tip: invisible point that stays on the arrow's tip when it moves.
+    """
+
+    def __init__(self, point=ORIGIN, length=1.0, angle=0, color=RED, label=None, **kwargs):
+
+        super().__init__(**kwargs)
+
+        # invisible point that marks the tip
+        self.tip = VectorizedPoint(ORIGIN)
+        self.add(self.tip)
+
+        # arrow pointing down, tip at ORIGIN
+        arrow = Arrow(start=UP * length, end=ORIGIN, buff=0, color=color)
+        self.add(arrow)
+
+        if label is not None:
+            label_text = MathTex(label, color=color)
+            label_text.next_to(arrow, UP)
+            self.add(label_text)
+
+
+        # rotate and move, same as support
+        self.rotate(angle=angle, about_point = ORIGIN)
+        self.shift(point)
+
+class UniformLoad(VGroup):
+    """Symbol for a uniform load: a row of arrows joined by a line on top.
+
+    The arrow tips lie on the straight line from `start` to `end`, evenly
+    spaced and including both ends. The load is drawn flat from ORIGIN,
+    then rotated to the direction of end - start and moved to `start`,
+    so it also works on a sloped beam (arrows stay perpendicular to it).
+
+    Args:
+        start: where the first arrow's tip goes.
+        end: where the last arrow's tip goes.
+        length: length of each arrow (scene units).
+        n_arrows: number of arrows, including both ends.
+        label: optional LaTeX string, e.g. r"w = 4\\,\\text{N/m}".
+        color: colour of the arrows, line and label.
+    """
+
+    def __init__(self, start=LEFT, end=RIGHT, length=0.6, n_arrows=7,
+                 label=None, color=BLUE, **kwargs):
+
+        super().__init__(**kwargs)
+
+        # turn start/end into numpy arrays, so lists like [1, 0, 0] also work
+        start = np.array(start, dtype=float)
+        end = np.array(end, dtype=float)
+
+        width = np.linalg.norm(end - start)      # distance from start to end
+        angle = angle_of_vector(end - start)     # direction from start to end
+
+        # 1. a row of arrows, tips along the x-axis from 0 to width
+        arrows = VGroup()
+        for x in np.linspace(0, width, n_arrows):
+            arrows.add(PointLoadArrow(point=RIGHT*x, length=length, color=color))
+        self.add(arrows)
+
+        # 2. a line joining the tops of the arrows
+        top_line = Line(UP * length, end=RIGHT*width + UP*length, color=color)
+        self.add(top_line)
+
+        # 3. optional label above the line
+        if label is not None:
+            label_text = MathTex(label, color=color)
+            label_text.next_to(top_line, UP)
+            self.add(label_text)
+
+        # 4. rotate and move, same as PointLoadArrow
+        self.rotate(angle, about_point=ORIGIN)
+        self.shift(start)
