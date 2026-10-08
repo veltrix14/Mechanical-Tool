@@ -1,43 +1,85 @@
-"""Pure statics, no Manim. Works in physical units so it can be unit-tested.
 
-Decide and document your sign conventions here, e.g.
-    loads positive downwards, reactions positive upwards, sagging M positive.
-"""
-# TODO: simple data classes for supports and loads (point, uniform)
-# TODO: a BeamModel holding length, supports and loads
-#       - reactions()  (start with pin + roller, then cantilever)
-#       - shear(x)
-#       - moment(x)
+# Units: N, m, N·m
+# Sign conventions:
+#   x         measured from the left support A, positive to the right
+#   loads     positive downwards
+#   reactions positive upwards
+#   V(x)      upward minus downward forces left of the cut
+#   M(x)      sum of (force × distance to the cut) left of the cut, up positive;
+#             positive M = sagging
 
-# pin + roller
+def simply_supported_point_load_reaction(load,load_position,span):
+    """Support reactions for a simply supported beam with one point load.
 
-def simply_supported_reaction(F,a,L):
-    # Reaction force calculated for beam supported with pinned (left) and roller support (right) and a force F at point x = a from the left point.
-    
-    # RA :- Reaction force at point A in y direction
-    # RB :- Reaction force at point B in y direction
+    Pin support A at x = 0 (left), roller support B at x = span (right).
 
-    RB = F * a /L
-    RA = F - RB
+    Args:
+        load: size of the downward point load (N).
+        load_position: distance of the load from support A (m).
+        span: distance between supports A and B (m).
+
+    Returns:
+        (RA, RB): the vertical reactions at A and B, positive upwards (N).
+
+    """
+
+    RB = load * load_position /span
+    RA = load - RB
 
     return RA, RB
 
-def simply_supported_shear(F,a,L,x):
+def simply_supported_point_load_shear(load,load_position,span,x):
+    """Shear force V(x) for a simply supported beam with one point load.
 
-    if x > a:
+    Same beam as simply_supported_point_load_reaction. V(x) is the sum of
+    the vertical forces to the LEFT of a cut at x, upward forces positive.
+    The shear jumps down by `load` at x = load_position.
 
-        V = -F + simply_supported_reaction(F,a,L)[0]
+    Args:
+        load: size of the downward point load (N).
+        load_position: distance of the load from support A (m).
+        span: distance between supports A and B (m).
+        x: position of the cut, measured from support A (m), 0 <= x <= span.
+
+    Returns:
+        V: the shear force at x (N).
+
+    """
+    RA, RB = simply_supported_point_load_reaction(load,load_position,span)
+
+    if x > load_position:
+
+        V = -load + RA
     else:
         
-        V = simply_supported_reaction(F,a,L)[0]
+        V = RA
 
     return V
 
-def simply_supported_moment(F, a, L, x):
-    if x > a:
-        M = simply_supported_reaction(F,a,L)[0]*x - F *(x -a)
+def simply_supported_point_load_moment(load, load_position, span, x):
+    """Bending moment M(x) for a simply supported beam with one point load.
+
+    Same beam as simply_supported_point_load_reaction. M(x) is the sum of
+    (force × distance to the cut) for every force to the LEFT of a cut at x,
+    upward forces positive. Positive M means the beam sags. M is zero at
+    both supports and largest under the load.
+
+    Args:
+        load: size of the downward point load (N).
+        load_position: distance of the load from support A (m).
+        span: distance between supports A and B (m).
+        x: position of the cut, measured from support A (m), 0 <= x <= span.
+
+    Returns:
+        M: the bending moment at x (N·m).
+
+    """
+    RA, RB = simply_supported_point_load_reaction(load,load_position,span)
+
+    if x > load_position:
+        M = RA *x - load *(x -load_position)
 
     else:
-        M = simply_supported_reaction(F,a,L)[0] * x
+        M = RA * x
 
     return M
