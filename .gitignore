@@ -1,0 +1,5 @@
+.mechanics_tool/
+__pycache__/
+*.egg-info/
+media/
+.pytest_cache/

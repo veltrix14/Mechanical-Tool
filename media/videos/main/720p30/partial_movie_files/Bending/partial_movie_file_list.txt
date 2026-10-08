@@ -1,6 +1,0 @@
-# This file is used internally by FFMPEG.
-file 'file:C:/Users/Gaurav/Desktop/visualisation tool mechanics/Mechanics learning tool/media/videos/main/720p30/partial_movie_files/Bending/3395642696_2479934799_530502118.mp4'
-file 'file:C:/Users/Gaurav/Desktop/visualisation tool mechanics/Mechanics learning tool/media/videos/main/720p30/partial_movie_files/Bending/511089603_1639757724_2499302549.mp4'
-file 'file:C:/Users/Gaurav/Desktop/visualisation tool mechanics/Mechanics learning tool/media/videos/main/720p30/partial_movie_files/Bending/511089603_3155054260_2587743289.mp4'
-file 'file:C:/Users/Gaurav/Desktop/visualisation tool mechanics/Mechanics learning tool/media/videos/main/720p30/partial_movie_files/Bending/511089603_1395127615_741669992.mp4'
-file 'file:C:/Users/Gaurav/Desktop/visualisation tool mechanics/Mechanics learning tool/media/videos/main/720p30/partial_movie_files/Bending/511089603_4046863825_2545517890.mp4'
