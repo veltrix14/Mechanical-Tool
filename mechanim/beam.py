@@ -9,3 +9,32 @@ so reactions and internal forces can be computed."""
 #       - statics: reactions(), shear(x), moment(x)  (delegate to analysis.py)
 # TODO: a small helper for the unit normal of the beam direction
 #       (perpendicular vector, used for top_at / bottom_at and load arrows)
+
+from manim import *
+
+class Beam(VGroup):
+
+    def __init__(self, length = 10, unit=0.8, thickness=0.2, color=WHITE, **kwargs):
+        super().__init__(**kwargs)
+
+        # remember the settings, other methods need them
+        self.length = length
+        self.unit = unit
+        self.thickness = thickness
+
+        # the beam itself: a thin rectangle, centered at ORIGIN
+
+        self.body = Rectangle(width=length*unit, height=thickness, color=color)
+        self.add(self.body)
+
+    def point_at(self, x):
+        """Screen point on the beam's centre line, x metres from the left end."""
+        return self.body.get_left() + RIGHT * x *self.unit
+
+    def top_at(self, x):
+        """Screen point on the beam's top edge, x metres from the left end."""
+        return self.point_at(x) + UP * self.thickness/2
+
+    def bottom_at(self, x):
+        """Screen point on the beam's bottom edge, x metres from the left end."""
+        return self.point_at(x) + DOWN * self.thickness/2

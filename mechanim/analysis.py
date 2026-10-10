@@ -171,10 +171,6 @@ def cantilever_point_load_reaction(load, load_position, length):
         (RA, MA): RA is the vertical reaction at A, positive upwards (N).
         MA is the bending moment at the wall, M(0) (N·m). It is negative
         because a cantilever hogs (bends like a frown).
-
-    Example:
-        >>> cantilever_point_load_reaction(load=20, load_position=4, length=6)
-        (20, -80)
     """
     # vertical forces: the wall carries the whole load
     RA = load
@@ -198,12 +194,6 @@ def cantilever_point_load_shear(load, load_position, length, x):
 
     Returns:
         V: the shear force at x (N).
-
-    Example:
-        >>> cantilever_point_load_shear(load=20, load_position=4, length=6, x=2)
-        20
-        >>> cantilever_point_load_shear(load=20, load_position=4, length=6, x=5)
-        0
     """
     RA, _ = cantilever_point_load_reaction(load, load_position, length)
 
@@ -230,12 +220,6 @@ def cantilever_point_load_moment(load, load_position, length, x):
 
     Returns:
         M: the bending moment at x (N·m).
-
-    Example:
-        >>> cantilever_point_load_moment(load=20, load_position=4, length=6, x=0)
-        -80
-        >>> cantilever_point_load_moment(load=20, load_position=4, length=6, x=2)
-        -40
     """
     if x > load_position:
         M = 0       # nothing on the beam to the right of the cut
@@ -262,10 +246,6 @@ def cantilever_uniform_load_reaction(w, length):
         (RA, MA): RA is the vertical reaction at A, positive upwards (N).
         MA is the bending moment at the wall, M(0) (N·m). It is negative
         because a cantilever hogs (bends like a frown).
-
-    Example:
-        >>> cantilever_uniform_load_reaction(w=4, length=6)
-        (24, -72.0)
     """
     # vertical forces: the wall carries the whole load w * length
     RA = w * length
@@ -289,11 +269,6 @@ def cantilever_uniform_load_shear(w, length, x):
     Returns:
         V: the shear force at x (N).
 
-    Example:
-        >>> cantilever_uniform_load_shear(w=4, length=6, x=0)
-        24
-        >>> cantilever_uniform_load_shear(w=4, length=6, x=3)
-        12
     """
     RA, _ = cantilever_uniform_load_reaction(w, length)
 
@@ -317,11 +292,6 @@ def cantilever_uniform_load_moment(w, length, x):
     Returns:
         M: the bending moment at x (N·m).
 
-    Example:
-        >>> cantilever_uniform_load_moment(w=4, length=6, x=0)
-        -72.0
-        >>> cantilever_uniform_load_moment(w=4, length=6, x=3)
-        -18.0
     """
     # taken from the RIGHT piece: load w * (length - x) acting at its middle,
     # (length - x) / 2 from the cut, hogging so negative.

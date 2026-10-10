@@ -3,19 +3,6 @@
 Design idea: draw every support around its connection point at ORIGIN,
 then rotate and move it so the connection point lands on `point`.
 """
-# TODO: Support(VGroup) base class
-#       - arguments: point, angle, size, color
-#       - an invisible anchor that moves with the group
-#       - a `kind` attribute ("pin" / "roller" / "fixed") for the analysis
-#       - a build() method that subclasses implement
-#       - get_anchor() returning the current connection point
-#       - make_ground(width, color): hatched ground line drawn at the origin,
-#         shared by all subclasses
-#
-# TODO: PinSupport(Support)     - triangle + pin + hatched ground
-# TODO: RollerSupport(Support)  - triangle + pin + wheels + hatched ground
-# TODO: FixedSupport(Support)   - clamped wall with hatching
-
 from manim import *
 
 class Support(VGroup):
@@ -26,6 +13,7 @@ class Support(VGroup):
 
         super().__init__(**kwargs)
 
+        self.size = size
         self.anchor = VectorizedPoint(ORIGIN) # creates invisible point at the origin (0,0)
         self.add(self.anchor)
         self.build(size, color)
@@ -44,8 +32,8 @@ class Support(VGroup):
         line_right_x_coor = line.get_right()[0]
 
         hatches = VGroup()
-        h = 0.12 # how long each hatch stroke is
-        for x in np.arange(line_left_x_coor,line_right_x_coor,0.2):
+        h = self.size * 0.12 # how long each hatch stroke is
+        for x in np.arange(h + line_left_x_coor,line_right_x_coor, self.size * 0.2):
             hatch = Line(
                         start=[x ,0 , 0],
                         end=[x - h , -h, 0]

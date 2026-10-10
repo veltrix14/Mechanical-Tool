@@ -19,7 +19,7 @@ class PointLoadArrow(VGroup):
         tip: invisible point that stays on the arrow's tip when it moves.
     """
 
-    def __init__(self, point=ORIGIN, length=1.0, angle=0, color=RED, label=None, **kwargs):
+    def __init__(self, point=ORIGIN, length=1.0, angle=0, color=WHITE, label=None, **kwargs):
 
         super().__init__(**kwargs)
 
@@ -31,15 +31,20 @@ class PointLoadArrow(VGroup):
         arrow = Arrow(start=UP * length, end=ORIGIN, buff=0, color=color)
         self.add(arrow)
 
-        if label is not None:
-            label_text = MathTex(label, color=color)
-            label_text.next_to(arrow, UP)
-            self.add(label_text)
-
-
         # rotate and move, same as support
         self.rotate(angle=angle, about_point = ORIGIN)
         self.shift(point)
+
+        # label added after rotating so the text stays upright;
+        # placed at the tail, on the side facing away from the tip
+        if label is not None:
+            label_text = MathTex(label, color=color)
+            label_text.next_to(arrow.get_start(), rotate_vector(UP, angle))
+            self.add(label_text)
+
+    def get_tip(self):
+        """Current position of the arrow's tip (where the load acts)."""
+        return self.tip.get_center()
 
 class UniformLoad(VGroup):
     """Symbol for a uniform load: a row of arrows joined by a line on top.
@@ -59,7 +64,7 @@ class UniformLoad(VGroup):
     """
 
     def __init__(self, start=LEFT, end=RIGHT, length=0.6, n_arrows=7,
-                 label=None, color=BLUE, **kwargs):
+                 label=None, color=WHITE, **kwargs):
 
         super().__init__(**kwargs)
 
@@ -70,22 +75,22 @@ class UniformLoad(VGroup):
         width = np.linalg.norm(end - start)      # distance from start to end
         angle = angle_of_vector(end - start)     # direction from start to end
 
-        # 1. a row of arrows, tips along the x-axis from 0 to width
+        # a row of arrows, tips along the x-axis from 0 to width
         arrows = VGroup()
         for x in np.linspace(0, width, n_arrows):
             arrows.add(PointLoadArrow(point=RIGHT*x, length=length, color=color))
         self.add(arrows)
 
-        # 2. a line joining the tops of the arrows
+        # a line joining the tops of the arrows
         top_line = Line(UP * length, end=RIGHT*width + UP*length, color=color)
         self.add(top_line)
 
-        # 3. optional label above the line
-        if label is not None:
-            label_text = MathTex(label, color=color)
-            label_text.next_to(top_line, UP)
-            self.add(label_text)
-
-        # 4. rotate and move, same as PointLoadArrow
+        # rotate and move, same as PointLoadArrow
         self.rotate(angle, about_point=ORIGIN)
         self.shift(start)
+
+        # optional label above the line
+        if label is not None:
+            label_text = MathTex(label, color=color)
+            label_text.next_to(arrows, UP)
+            self.add(label_text)
