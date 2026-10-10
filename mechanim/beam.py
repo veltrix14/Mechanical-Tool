@@ -23,7 +23,7 @@ class Beam(VGroup):
         self.unit = unit
         self.thickness = thickness
         self.supports = []
-        self.loads = []
+        self.load_info = []
 
         # the beam itself: a thin rectangle, centered at ORIGIN
 
@@ -54,13 +54,13 @@ class Beam(VGroup):
     def add_point_load(self, position, load, label):
         point_load = PointLoadArrow(point = self.top_at(position), label = label)
         load_info = {"type": "point", "load": load, "position": position, "representation": point_load}
-        self.loads.append(load_info)    
+        self.load_info.append(load_info)    
         self.add(point_load)
         return point_load
 
     def add_uniform_load(self, start, end, w, label):
         uniform_load = UniformLoad(start = self.top_at(start) ,end = self.top_at(end), label = label)
         load_info = {"type":"uniform", "w": w, "start": start, "end" : end, "representation": uniform_load}
-        self.loads.append(load_info)
+        self.load_info.append(load_info)
         self.add(uniform_load)
         return uniform_load

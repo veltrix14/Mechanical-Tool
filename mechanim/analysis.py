@@ -31,7 +31,7 @@ def simply_supported_point_load_reaction(load,load_position,span):
 
     return RA, RB
 
-def simply_supported_point_load_shear(load,load_position,span,x):
+def simply_supported_point_load_shear(load,load_position,span,position_cut):
     """Shear force V(x) for a simply supported beam with one point load.
 
     Same beam as simply_supported_point_load_reaction. V(x) is the sum of
@@ -42,7 +42,7 @@ def simply_supported_point_load_shear(load,load_position,span,x):
         load: size of the downward point load (N).
         load_position: distance of the load from support A (m).
         span: distance between supports A and B (m).
-        x: position of the cut, measured from support A (m), 0 <= x <= span.
+        position_cut : position of the cut, measured from support A (m), 0 <= x <= span.
 
     Returns:
         V: the shear force at x (N).
@@ -50,7 +50,7 @@ def simply_supported_point_load_shear(load,load_position,span,x):
     """
     RA, RB = simply_supported_point_load_reaction(load,load_position,span)
 
-    if x > load_position:
+    if position_cut > load_position:
 
         V = -load + RA
     else:
@@ -59,7 +59,7 @@ def simply_supported_point_load_shear(load,load_position,span,x):
 
     return V
 
-def simply_supported_point_load_moment(load, load_position, span, x):
+def simply_supported_point_load_moment(load, load_position, span, position_cut):
     """Bending moment M(x) for a simply supported beam with one point load.
 
     Same beam as simply_supported_point_load_reaction. M(x) is the sum of
@@ -71,7 +71,7 @@ def simply_supported_point_load_moment(load, load_position, span, x):
         load: size of the downward point load (N).
         load_position: distance of the load from support A (m).
         span: distance between supports A and B (m).
-        x: position of the cut, measured from support A (m), 0 <= x <= span.
+        position_cut: position of the cut, measured from support A (m), 0 <= x <= span.
 
     Returns:
         M: the bending moment at x (N·m).
@@ -79,11 +79,11 @@ def simply_supported_point_load_moment(load, load_position, span, x):
     """
     RA, RB = simply_supported_point_load_reaction(load,load_position,span)
 
-    if x > load_position:
-        M = RA *x - load *(x -load_position)
+    if position_cut > load_position:
+        M = RA *position_cut - load *(position_cut -load_position)
 
     else:
-        M = RA * x
+        M = RA * position_cut
 
     return M
 
@@ -107,7 +107,7 @@ def simply_supported_uniform_load_reaction(w, span):
 
     return RA, RB
 
-def simply_supported_uniform_load_shear(w, span, x):
+def simply_supported_uniform_load_shear(w, span, position_cut):
     """Shear force V(x) for a simply supported beam with a uniform load.
 
     Same beam as simply_supported_uniform_load_reaction. V(x) is the sum of
@@ -117,7 +117,7 @@ def simply_supported_uniform_load_shear(w, span, x):
     Args:
         w: uniform load per metre, downwards (N/m).
         span: distance between supports A and B (m).
-        x: position of the cut, measured from support A (m), 0 <= x <= span.
+        position_cut: position of the cut, measured from support A (m), 0 <= x <= span.
 
     Returns:
         V: the shear force at x (N).
@@ -125,11 +125,11 @@ def simply_supported_uniform_load_shear(w, span, x):
 
     RA, RB = simply_supported_uniform_load_reaction(w, span)
     
-    V = RA - w*x
+    V = RA - w*position_cut
 
     return V
 
-def simply_supported_uniform_load_moment(w, span, x):
+def simply_supported_uniform_load_moment(w, span, position_cut):
     """Bending moment M(x) for a simply supported beam with a uniform load.
 
     Same beam as simply_supported_uniform_load_reaction. M(x) is the sum of
@@ -141,7 +141,7 @@ def simply_supported_uniform_load_moment(w, span, x):
     Args:
         w: uniform load per metre, downwards (N/m).
         span: distance between supports A and B (m).
-        x: position of the cut, measured from support A (m), 0 <= x <= span.
+        position_cut: position of the cut, measured from support A (m), 0 <= x <= span.
 
     Returns:
         M: the bending moment at x (N·m).
@@ -149,14 +149,14 @@ def simply_supported_uniform_load_moment(w, span, x):
 
     RA =  simply_supported_uniform_load_reaction(w, span)[0]
 
-    M = RA*x - w*x**2/2
+    M = RA*position_cut - w*position_cut**2/2
 
     return M
 
 
 # cantilever point load
 
-def cantilever_point_load_reaction(load, load_position, length):
+def cantilever_point_load_reaction(load, load_position):
     """Support reactions for a cantilever with one point load.
 
     Fixed support (wall) A at x = 0, free end at x = length.
@@ -179,7 +179,7 @@ def cantilever_point_load_reaction(load, load_position, length):
 
     return RA, MA
 
-def cantilever_point_load_shear(load, load_position, length, x):
+def cantilever_point_load_shear(load, load_position, position_cut):
     """Shear force V(x) for a cantilever with one point load.
 
     Same beam as cantilever_point_load_reaction. V(x) is the sum of the
@@ -195,16 +195,16 @@ def cantilever_point_load_shear(load, load_position, length, x):
     Returns:
         V: the shear force at x (N).
     """
-    RA, _ = cantilever_point_load_reaction(load, load_position, length)
+    RA, _ = cantilever_point_load_reaction(load, load_position)
 
-    if x > load_position:
+    if position_cut > load_position:
         V = RA - load       # RA up, load down: they cancel
     else:
         V = RA
 
     return V
 
-def cantilever_point_load_moment(load, load_position, length, x):
+def cantilever_point_load_moment(load, load_position, position_cut):
     """Bending moment M(x) for a cantilever with one point load.
 
     Same beam as cantilever_point_load_reaction. Positive M means sagging,
@@ -221,12 +221,12 @@ def cantilever_point_load_moment(load, load_position, length, x):
     Returns:
         M: the bending moment at x (N·m).
     """
-    if x > load_position:
+    if position_cut > load_position:
         M = 0       # nothing on the beam to the right of the cut
     else:
         # taken from the RIGHT piece: the load at arm (load_position - x),
         # hogging so negative. Same result as MA + RA * x from the left.
-        M = -load * (load_position - x)
+        M = -load * (load_position - position_cut)
 
     return M
 
@@ -254,7 +254,7 @@ def cantilever_uniform_load_reaction(w, length):
 
     return RA, MA
 
-def cantilever_uniform_load_shear(w, length, x):
+def cantilever_uniform_load_shear(w, length, position_cut):
     """Shear force V(x) for a cantilever with a uniform load.
 
     Same beam as cantilever_uniform_load_reaction. V(x) is the sum of the
@@ -273,11 +273,11 @@ def cantilever_uniform_load_shear(w, length, x):
     RA, _ = cantilever_uniform_load_reaction(w, length)
 
     # RA up, load w * x down on the left piece
-    V = RA - w * x
+    V = RA - w * position_cut
 
     return V
 
-def cantilever_uniform_load_moment(w, length, x):
+def cantilever_uniform_load_moment(w, length, position_cut):
     """Bending moment M(x) for a cantilever with a uniform load.
 
     Same beam as cantilever_uniform_load_reaction. Positive M means sagging,
@@ -296,6 +296,6 @@ def cantilever_uniform_load_moment(w, length, x):
     # taken from the RIGHT piece: load w * (length - x) acting at its middle,
     # (length - x) / 2 from the cut, hogging so negative.
     # Same result as MA + RA * x - w * x**2 / 2 from the left.
-    M = -w * (length - x)**2 / 2
+    M = -w * (length - position_cut)**2 / 2
 
     return M
