@@ -12,6 +12,7 @@ so reactions and internal forces can be computed."""
 
 from manim import *
 from .loads import *
+from .analysis import *
 
 class Beam(VGroup):
 
@@ -64,3 +65,76 @@ class Beam(VGroup):
         self.load_info.append(load_info)
         self.add(uniform_load)
         return uniform_load
+
+    def reactions(self):
+        """Support reactions (RA, RB) of a simply supported beam, in N.
+
+        Supported for now: one pin and one roller at the two ends of the
+        beam (0 and length), carrying any number of
+          - point loads anywhere on the beam, and
+          - uniform loads over the whole beam.
+        The reactions of all loads are added up (superposition).
+
+        Returns:
+            (RA, RB): vertical reactions at the support at 0 (A) and at the
+            support at length (B), positive upwards (N).
+
+        Raises:
+            ValueError: the supports are not exactly one pin and one roller.
+            NotImplementedError: the supports are not at both ends, a uniform
+                load does not cover the whole beam, a point load lies outside
+                the beam, or a load has an unknown type.
+        """
+        kinds = []
+        positions = []
+
+        # collects the kind and position of every support
+        for support, position in self.supports:
+            kinds.append(support.kind)
+            positions.append(position)
+
+        # checks the combination: exactly one pin and one roller
+        if sorted(kinds) != ["pin", "roller"]:
+            raise ValueError(
+                f"reactions() needs exactly one pin and one roller, "
+                f"but the beam has these supports: {kinds}"
+            )
+
+        # checks the supports are at both ends of the beam
+        if min(positions) != 0 or max(positions) != self.length:
+            raise NotImplementedError(
+                f"supports must be at 0 and {self.length} (the beam ends), "
+                f"but they are at {positions}"
+            )
+
+        # add up the reactions of all loads
+        RA_total = 0
+        RB_total = 0
+
+        for load in self.load_info:
+
+            if load["type"] == "uniform":
+                if load["start"] != 0 or load["end"] != self.length:
+                    raise NotImplementedError(
+                        f"uniform loads must cover the whole beam (0 to {self.length}), "
+                        f"but this one goes from {load['start']} to {load['end']}"
+                    )
+                RA, RB = simply_supported_uniform_load_reaction(w=load["w"], span=self.length)
+                RA_total += RA
+                RB_total += RB
+
+            else:
+
+                if load["type"] == "point":
+                    if not(load["position"] <= self.length) or not(load["position"] >= 0):
+                        raise NotImplementedError(
+                            f"point loads must located within the beam length (0 to {self.length}), but the position of the load is {load['position']} "
+                            )
+                    RA,RB = simply_supported_point_load_reaction(load["load"], load["position"], abs(positions[0]-positions[1]))
+                    RA_total += RA
+                    RB_total += RB 
+
+                else:
+                    raise NotImplementedError("Unexpected load type. Check if it is (point or uniform)")
+
+        return RA_total, RB_total
