@@ -11,6 +11,7 @@ so reactions and internal forces can be computed."""
 #       (perpendicular vector, used for top_at / bottom_at and load arrows)
 
 from manim import *
+from .loads import *
 
 class Beam(VGroup):
 
@@ -21,20 +22,45 @@ class Beam(VGroup):
         self.length = length
         self.unit = unit
         self.thickness = thickness
+        self.supports = []
+        self.loads = []
 
         # the beam itself: a thin rectangle, centered at ORIGIN
 
         self.body = Rectangle(width=length*unit, height=thickness, color=color)
         self.add(self.body)
 
-    def point_at(self, x):
+    def point_at(self, position):
         """Screen point on the beam's centre line, x metres from the left end."""
-        return self.body.get_left() + RIGHT * x *self.unit
+        return self.body.get_left() + RIGHT * position *self.unit
 
-    def top_at(self, x):
+    def top_at(self, position):
         """Screen point on the beam's top edge, x metres from the left end."""
-        return self.point_at(x) + UP * self.thickness/2
+        return self.point_at(position) + UP * self.thickness/2
 
-    def bottom_at(self, x):
+    def bottom_at(self, position):
         """Screen point on the beam's bottom edge, x metres from the left end."""
-        return self.point_at(x) + DOWN * self.thickness/2
+        return self.point_at(position) + DOWN * self.thickness/2
+
+    def add_support(self, support_class, position):
+
+        # Creating support under the beam at x metres and return it
+
+        support = support_class(point = self.bottom_at(position))
+        self.add(support)
+        self.supports.append((support, position))
+        return support
+
+    def add_point_load(self, position, load, label):
+        point_load = PointLoadArrow(point = self.top_at(position), label = label)
+        load_info = {"type": "point", "load": load, "position": position, "representation": point_load}
+        self.loads.append(load_info)    
+        self.add(point_load)
+        return point_load
+
+    def add_uniform_load(self, start, end, w, label):
+        uniform_load = UniformLoad(start = self.top_at(start) ,end = self.top_at(end), label = label)
+        load_info = {"type":"uniform", "w": w, "start": start, "end" : end, "representation": uniform_load}
+        self.loads.append(load_info)
+        self.add(uniform_load)
+        return uniform_load

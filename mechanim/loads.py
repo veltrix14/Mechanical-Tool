@@ -89,7 +89,7 @@ class UniformLoad(VGroup):
         self.rotate(angle, about_point=ORIGIN)
         self.shift(start)
 
-        # optional label above the line
+        # label above the line
         if label is not None:
             label_text = MathTex(label, color=color)
             label_text.next_to(arrows, UP)

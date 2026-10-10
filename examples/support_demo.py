@@ -1,5 +1,5 @@
 from manim import *
-from mechanim.supports import PinSupport, RollerSupport, FixedSupport
+from mechanim import *
 
 class SupportTest(Scene):
     def construct(self):

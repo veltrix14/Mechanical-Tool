@@ -1,11 +1,5 @@
-"""Example scenes for the load symbols in mechanim/loads.py.
-
-Run from the project folder:
-    manim -pql examples/load_demo.py LoadTest
-    manim -pql examples/load_demo.py UniformLoadTest
-"""
 from manim import *
-from mechanim.loads import PointLoadArrow, UniformLoad
+from mechanim import *
 
 class LoadTest(Scene):
     """Point loads: tip position, arrow length and label.

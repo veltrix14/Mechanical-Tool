@@ -1,9 +1,7 @@
-"""mechanim: engineering mechanics objects for Manim.
+from .supports import Support, PinSupport, RollerSupport, FixedSupport
+from .loads import PointLoadArrow, UniformLoad
+from .beam import Beam
 
-Usage goal:
-    from manim import *
-    from mechanim import *
-"""
-# TODO: import the public classes/functions from each module here
-#       so users can write `from mechanim import *`.
-# TODO: define __all__ and __version__.
+__all__ = ["Support", "PinSupport", "RollerSupport", "FixedSupport", "PointLoadArrow", "UniformLoad", "Beam"]
+
+__version__ = "0.1.0"
