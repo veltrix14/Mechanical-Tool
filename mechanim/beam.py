@@ -141,7 +141,26 @@ class Beam(VGroup):
         return RA_total, RB_total
 
     def reactions_fixed(self):
-        """For now i have only considered that the support is on leftside at position 0"""
+        """Support reactions (RA, MA) of a cantilever, in N and N·m.
+
+        Supported for now: one fixed support at the left end of the beam
+        (position 0), with the right end free, carrying any number of
+          - point loads anywhere on the beam, and
+          - uniform loads over the whole beam.
+        The reactions of all loads are added up (superposition).
+
+        Returns:
+            (RA, MA): RA is the vertical reaction at the wall, positive
+            upwards (N). MA is the bending moment at the wall (N·m); it is
+            negative because a cantilever hogs (bends like a frown).
+
+        Raises:
+            ValueError: the beam does not have exactly one support, or that
+                support is not fixed.
+            NotImplementedError: the fixed support is not at 0, a point load
+                lies outside the beam, a uniform load does not cover the
+                whole beam, or a load has an unknown type.
+        """
 
         support_count = 0
         kind = None
@@ -176,7 +195,7 @@ class Beam(VGroup):
 
             elif load["type"] == "uniform":
                 if load["start"] != 0 or load["end"] != self.length:
-                    raise NotImplementedError("uniform loads must cover the whole beam (0 to {self.length}") 
+                    raise NotImplementedError("uniform loads must cover the whole beam (0 to {self.length})") 
 
                 RA, MA = cantilever_uniform_load_reaction(load["w"], self.length)
                 RA_total += RA
