@@ -43,7 +43,7 @@ class Beam(VGroup):
         """Screen point on the beam's bottom edge, x metres from the left end."""
         return self.point_at(position) + DOWN * self.thickness/2
 
-    def add_support(self, support_class, position):
+    def add_support(self, support_class, position = 0):
 
         # Creating support under the beam at x metres and return it
 
@@ -66,7 +66,9 @@ class Beam(VGroup):
         self.add(uniform_load)
         return uniform_load
 
-    def reactions(self):
+
+
+    def reactions_simply_supported(self):
         """Support reactions (RA, RB) of a simply supported beam, in N.
 
         Supported for now: one pin and one roller at the two ends of the
@@ -110,7 +112,7 @@ class Beam(VGroup):
         # add up the reactions of all loads
         RA_total = 0
         RB_total = 0
-
+        span = abs(positions[0] - positions[1])
         for load in self.load_info:
 
             if load["type"] == "uniform":
@@ -119,22 +121,68 @@ class Beam(VGroup):
                         f"uniform loads must cover the whole beam (0 to {self.length}), "
                         f"but this one goes from {load['start']} to {load['end']}"
                     )
-                RA, RB = simply_supported_uniform_load_reaction(w=load["w"], span=self.length)
+                RA, RB = simply_supported_uniform_load_reaction(w=load["w"], span=span)
                 RA_total += RA
                 RB_total += RB
 
-            else:
-
-                if load["type"] == "point":
+            elif load["type"] == "point":
                     if not(load["position"] <= self.length) or not(load["position"] >= 0):
                         raise NotImplementedError(
                             f"point loads must located within the beam length (0 to {self.length}), but the position of the load is {load['position']} "
                             )
-                    RA,RB = simply_supported_point_load_reaction(load["load"], load["position"], abs(positions[0]-positions[1]))
+                    RA,RB = simply_supported_point_load_reaction(load["load"], load["position"], span)
                     RA_total += RA
                     RB_total += RB 
 
-                else:
-                    raise NotImplementedError("Unexpected load type. Check if it is (point or uniform)")
+            else:
+                
+                raise NotImplementedError("Unexpected load type. Check if it is (point or uniform)")
 
         return RA_total, RB_total
+
+    def reactions_fixed(self):
+        """For now i have only considered that the support is on leftside at position 0"""
+
+        support_count = 0
+        kind = None
+        position_cantilever = None        
+
+        for support, position in self.supports:
+            kind = support.kind
+            position_cantilever = position
+            support_count += 1
+
+        if support_count !=1:
+            raise ValueError("No fixed or more than one fixed support") 
+
+        if kind !="fixed":
+            raise ValueError(
+                            f"reactions() needs exactly one fixed support"
+                        )
+
+        if position_cantilever != 0:
+            raise NotImplementedError(f"supports must be at 0")
+        
+        RA_total = 0
+        MA_total = 0
+        for load in self.load_info:
+            if load["type"] == "point":
+                if not(load["position"]>=0) or not(load["position"]<=self.length): 
+                    raise NotImplementedError("Point Force lies outside of the beam") 
+                    
+                RA, MA = cantilever_point_load_reaction(load["load"], load["position"])
+                RA_total += RA
+                MA_total += MA
+
+            elif load["type"] == "uniform":
+                if load["start"] != 0 or load["end"] != self.length:
+                    raise NotImplementedError("uniform loads must cover the whole beam (0 to {self.length}") 
+
+                RA, MA = cantilever_uniform_load_reaction(load["w"], self.length)
+                RA_total += RA
+                MA_total += MA
+            
+            else:
+                raise NotImplementedError("Unexpected load type. Check if it is (fixed)")
+
+        return RA_total, MA_total 

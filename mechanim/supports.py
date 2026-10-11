@@ -46,8 +46,6 @@ class Support(VGroup):
     def build(self, size, color):
         raise NotImplementedError
 
-
-
 class PinSupport(Support):
     kind = "pin"
 
