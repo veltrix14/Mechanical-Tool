@@ -96,7 +96,9 @@ class FixedSupport(Support):
     def build(self, size, color):
         # a ground line, stood up on its end to make wall
 
-        wall = self.make_ground(width=1.0 * size, color=color)
+        wall = self.make_ground(width= size, color=color)
         wall.rotate(PI/2, about_point = ORIGIN)
 
         self.add(wall)
+
+       

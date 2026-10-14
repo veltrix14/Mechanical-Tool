@@ -8,6 +8,15 @@
 #   M(x)      sum of (force × distance to the cut) left of the cut, up positive;
 #             positive M = sagging
 
+# TODO: partial uniform loads (from `start` to `end`, not over the whole beam)
+#       - reactions: replace the load by its resultant w * (end - start)
+#         acting at its middle (start + end) / 2, then use the point-load
+#         reaction formulas
+#       - shear / moment: new formulas for three regions of the cut:
+#         before the load, inside the load, after the load
+#         (the resultant trick is NOT enough here)
+#       - add tests, then relax the "whole beam" check in beam.py
+
 
 # Point Load forces and moment calculation
 
