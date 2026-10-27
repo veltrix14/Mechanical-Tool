@@ -5,3 +5,5 @@
 #       - lookups: node(name), joint(name), member(a, b)
 #       - add_load(node_name, direction, label)
 #       - later: member_forces() via the method of joints
+
+class Truss:

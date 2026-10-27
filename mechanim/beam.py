@@ -1,7 +1,9 @@
 """Beam: a drawable object that also stores its supports and loads
 so reactions and internal forces can be computed."""
-# TODO: one reactions() that picks the simply supported or cantilever
-#       formulas from beam_type(), like shear() and moment() do
+# TODO: tests in test_beam.py that call reactions() directly
+# TODO: shear() / moment(): call beam_type() once before the loop
+# TODO: mirror for a wall on the right in one place (left/right branches are
+#       near-copies in reactions_fixed, shear and moment)
 # TODO: sloped beams: `start` and `angle` arguments, and a normal() helper
 #       (unit vector perpendicular to the beam, for top_at / bottom_at and loads)
 # TODO: supports not at the beam ends (overhangs) and partial uniform loads
@@ -259,6 +261,41 @@ class Beam(VGroup):
 
         return RA_total, MA_total 
 
+    def reactions(self):
+        """Support reactions of the beam, for any supported beam type.
+
+        Asks beam_type() which kind of beam this is and uses the matching
+        formulas, so a scene never has to choose between
+        reactions_simply_supported() and reactions_fixed().
+
+        Returns:
+            simply supported beam: (RA, RB), the vertical reactions at the
+                support at 0 (A) and at length (B), positive upwards (N).
+            cantilever (wall on either end): (RA, MA), the vertical reaction
+                at the wall, positive upwards (N), and the bending moment at
+                the wall (N·m), negative because a cantilever hogs.
+            Note that the second value is a force for one beam type and a
+            moment for the other.
+
+        Raises:
+            ValueError / NotImplementedError: from beam_type(), if the
+                supports do not form a valid beam.
+        """
+        beam_kind = self.beam_type()
+        
+        if beam_kind == "simple_beam":
+            RA, RB = self.reactions_simply_supported()
+
+            return RA, RB
+
+        elif beam_kind =="fixed_left" or beam_kind == "fixed_right":
+            RA, MA = self.reactions_fixed()
+
+            return RA, MA
+
+        else:
+            raise NotImplementedError("Unexpected support type, check if its (pin + roll) or fixed")
+
     def beam_type(self):
         """Which kind of beam this is, worked out from its supports.
 
@@ -317,27 +354,29 @@ class Beam(VGroup):
         sign of V is flipped, because the left piece is now the free end.
         """
         V = 0
-
+        
+        beam_type = self.beam_type()
+        
         for load in self.load:
-            if self.beam_type() == "simple_beam" and load["type"] == "point":
+            if beam_type == "simple_beam" and load["type"] == "point":
                 V += simply_supported_point_load_shear(load["load"], load["position"], span=self.length, position_cut= position_cut)
 
-            elif self.beam_type() == "fixed_left" and load["type"] == "point":
+            elif beam_type == "fixed_left" and load["type"] == "point":
                     
                 V += cantilever_point_load_shear(load["load"], load["position"], position_cut= position_cut)
 
-            elif self.beam_type() == "fixed_right" and load["type"] == "point":
+            elif beam_type == "fixed_right" and load["type"] == "point":
                 V += -cantilever_point_load_shear(load["load"], self.length - load["position"] ,self.length -  position_cut)
 
 
-            elif self.beam_type() == "simple_beam" and load["type"] == "uniform":
+            elif beam_type== "simple_beam" and load["type"] == "uniform":
                 V += simply_supported_uniform_load_shear(load["w"], self.length, position_cut)
 
-            elif self.beam_type() == "fixed_left" and load ["type"] == "uniform":
+            elif beam_type == "fixed_left" and load ["type"] == "uniform":
                 
                 V += cantilever_uniform_load_shear(load["w"], self.length, position_cut)
                 
-            elif self.beam_type() == "fixed_right" and load["type"] == "uniform":
+            elif beam_type == "fixed_right" and load["type"] == "uniform":
 
                 V +=  - cantilever_uniform_load_shear(load["w"], self.length, self.length - position_cut)
             else:
@@ -354,24 +393,25 @@ class Beam(VGroup):
         moment keeps its sign (a cantilever always hogs).
         """
         M = 0
+        beam_type = self.beam_type()
 
         for load in self.load:
-            if self.beam_type() == "simple_beam" and load["type"] == "point":
+            if beam_type == "simple_beam" and load["type"] == "point":
                 M += simply_supported_point_load_moment(load["load"], load["position"], self.length, position_cut)
 
-            elif self.beam_type() == "fixed_left" and load["type"] == "point":
+            elif beam_type == "fixed_left" and load["type"] == "point":
                 M += cantilever_point_load_moment(load["load"], load["position"], position_cut)
 
-            elif self.beam_type() == "fixed_right" and load["type"] == "point":
+            elif beam_type == "fixed_right" and load["type"] == "point":
                 M +=cantilever_point_load_moment(load["load"], self.length - load["position"] , self.length - position_cut)
 
-            elif self.beam_type() == "simple_beam" and load["type"] == "uniform":
+            elif beam_type == "simple_beam" and load["type"] == "uniform":
                 M += simply_supported_uniform_load_moment(load["w"], self.length, position_cut)
 
-            elif self.beam_type() == "fixed_left" and load["type"] == "uniform":
+            elif beam_type == "fixed_left" and load["type"] == "uniform":
                 M += cantilever_uniform_load_moment(load["w"], self.length, position_cut)
 
-            elif self.beam_type() == "fixed_right" and load["type"] == "uniform":
+            elif beam_type == "fixed_right" and load["type"] == "uniform":
                 M += cantilever_uniform_load_moment(load["w"], self.length , self.length - position_cut)
             else:
                 raise NotImplementedError(f"moment() only handles point load, but this load is of type {load['type']}")    
