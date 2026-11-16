@@ -1,4 +1,7 @@
-"""Load symbols. They only draw; the numbers belong in analysis.py."""
+"""Load symbols: point load arrow and uniform load.
+
+They only draw; the numbers belong in analysis.py or the truss solvers.
+"""
 
 from manim import *
 
@@ -23,15 +26,14 @@ class PointLoadArrow(VGroup):
 
         super().__init__(**kwargs)
 
-        # invisible point that marks the tip
+        # invisible point that moves with the arrow, so the tip can be found later
         self.tip = VectorizedPoint(ORIGIN)
         self.add(self.tip)
 
-        # arrow pointing down, tip at ORIGIN
         arrow = Arrow(start=UP * length, end=ORIGIN, buff=0, color=color)
         self.add(arrow)
 
-        # rotate and move, same as support
+        # same idea as the supports: build at ORIGIN, rotate, then move
         self.rotate(angle=angle, about_point = ORIGIN)
         self.shift(point)
 
@@ -72,24 +74,21 @@ class UniformLoad(VGroup):
         start = np.array(start, dtype=float)
         end = np.array(end, dtype=float)
 
-        width = np.linalg.norm(end - start)      # distance from start to end
-        angle = angle_of_vector(end - start)     # direction from start to end
+        width = np.linalg.norm(end - start)
+        angle = angle_of_vector(end - start)
 
-        # a row of arrows, tips along the x-axis from 0 to width
+        # build it flat along the x axis first, then turn it to the real direction
         arrows = VGroup()
         for x in np.linspace(0, width, n_arrows):
             arrows.add(PointLoadArrow(point=RIGHT*x, length=length, color=color))
         self.add(arrows)
 
-        # a line joining the tops of the arrows
         top_line = Line(UP * length, end=RIGHT*width + UP*length, color=color)
         self.add(top_line)
 
-        # rotate and move, same as PointLoadArrow
         self.rotate(angle, about_point=ORIGIN)
         self.shift(start)
 
-        # label above the line
         if label is not None:
             label_text = MathTex(label, color=color)
             label_text.next_to(arrows, UP)

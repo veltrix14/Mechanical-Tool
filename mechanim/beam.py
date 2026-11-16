@@ -1,7 +1,9 @@
-"""Beam: a drawable object that also stores its supports and loads
-so reactions and internal forces can be computed."""
+"""Beam: draws itself, its supports and loads, and computes reactions, V(x), M(x).
+
+The numbers come from analysis.py; this file only collects the loads and
+adds their results up (superposition).
+"""
 # TODO: tests in test_beam.py that call reactions() directly
-# TODO: shear() / moment(): call beam_type() once before the loop
 # TODO: mirror for a wall on the right in one place (left/right branches are
 #       near-copies in reactions_fixed, shear and moment)
 # TODO: sloped beams: `start` and `angle` arguments, and a normal() helper
@@ -28,21 +30,20 @@ class Beam(VGroup):
 
     Attributes:
         supports: list of (support, position) tuples, one per support.
-        load: list of dictionaries, one per load, each with a "type" key
-            ("point" or "uniform"), its numbers and its "representation".
+        load: list of dictionaries, one per load:
+            {"type": "point", "load": N, "position": m, "representation": arrow}
+            {"type": "uniform", "w": N/m, "start": m, "end": m, "representation": drawing}
     """
 
     def __init__(self, length = 10, unit=0.8, thickness=0.2, color=WHITE, **kwargs):
         super().__init__(**kwargs)
 
-        # remember the settings, other methods need them
         self.length = length
         self.unit = unit
         self.thickness = thickness
         self.supports = []
         self.load = []
 
-        # the beam itself: a thin rectangle, centred at ORIGIN
         self.body = Rectangle(width=length*unit, height=thickness, color=color)
         self.add(self.body)
 
@@ -145,23 +146,10 @@ class Beam(VGroup):
         return uniform_load
 
     def reactions_simply_supported(self):
-        """Support reactions (RA, RB) of a simply supported beam, in N.
+        """Reactions (RA, RB) in N of a simply supported beam, upwards positive.
 
-        Supported for now: one pin and one roller at the two ends of the
-        beam (0 and length), carrying any number of
-          - point loads anywhere on the beam, and
-          - uniform loads over the whole beam.
-        The reactions of all loads are added up (superposition).
-
-        Returns:
-            (RA, RB): vertical reactions at the support at 0 (A) and at the
-            support at length (B), positive upwards (N).
-
-        Raises:
-            ValueError / NotImplementedError: from beam_type(), if the
-                supports do not form a valid beam.
-            NotImplementedError: the beam is not simply supported (e.g. a
-                cantilever), or a load has an unknown type.
+        A is the support at 0, B the one at length. The reactions of all loads
+        are added up. Raises NotImplementedError if the beam is not pin + roller.
         """
         # add up the reactions of all loads
         RA_total = 0
@@ -194,27 +182,10 @@ class Beam(VGroup):
         return RA_total, RB_total
 
     def reactions_fixed(self):
-        """Support reactions (RA, MA) of a cantilever, in N and N·m.
+        """Reactions (RA, MA) of a cantilever: force (N) and moment (N·m) at the wall.
 
-        Supported for now: one fixed support at either end of the beam
-        (position 0 or length), with the other end free, carrying any number of
-          - point loads anywhere on the beam, and
-          - uniform loads over the whole beam.
-        The reactions of all loads are added up (superposition).
-        A wall on the right is the mirror image of a wall on the left: the
-        load positions are measured from the wall (length - position) and the
-        reactions keep their sign.
-
-        Returns:
-            (RA, MA): RA is the vertical reaction at the wall, positive
-            upwards (N). MA is the bending moment at the wall (N·m); it is
-            negative because a cantilever hogs (bends like a frown).
-
-        Raises:
-            ValueError / NotImplementedError: from beam_type(), if the
-                supports do not form a valid beam.
-            NotImplementedError: the beam is not a cantilever (e.g. pin +
-                roller), or a load has an unknown type.
+        The wall can be at either end; MA is negative because a cantilever hogs.
+        Raises NotImplementedError if the beam is not a cantilever.
         """
         if self.beam_type() == "fixed_left":
             RA_total = 0
@@ -262,24 +233,11 @@ class Beam(VGroup):
         return RA_total, MA_total 
 
     def reactions(self):
-        """Support reactions of the beam, for any supported beam type.
+        """Support reactions for any beam type; use this instead of the two above.
 
-        Asks beam_type() which kind of beam this is and uses the matching
-        formulas, so a scene never has to choose between
-        reactions_simply_supported() and reactions_fixed().
-
-        Returns:
-            simply supported beam: (RA, RB), the vertical reactions at the
-                support at 0 (A) and at length (B), positive upwards (N).
-            cantilever (wall on either end): (RA, MA), the vertical reaction
-                at the wall, positive upwards (N), and the bending moment at
-                the wall (N·m), negative because a cantilever hogs.
-            Note that the second value is a force for one beam type and a
-            moment for the other.
-
-        Raises:
-            ValueError / NotImplementedError: from beam_type(), if the
-                supports do not form a valid beam.
+        Returns (RA, RB) in N for a simply supported beam, and (RA, MA) in N
+        and N·m for a cantilever. Careful: the second value is a force for one
+        beam type and a moment for the other.
         """
         beam_kind = self.beam_type()
         
@@ -294,24 +252,14 @@ class Beam(VGroup):
             return RA, MA
 
         else:
-            raise NotImplementedError("Unexpected support type, check if its (pin + roll) or fixed")
+            raise NotImplementedError("Unexpected support type, check if its (pin + roller) or fixed")
 
     def beam_type(self):
-        """Which kind of beam this is, worked out from its supports.
+        """Kind of beam from its supports: "simple_beam", "fixed_left" or "fixed_right".
 
-        All rules about valid support combinations live here, so every
-        calculation (reactions, shear, moment) asks this method first.
-
-        Returns:
-            "simple_beam": one pin and one roller, at 0 and at length
-            "fixed_left":  one fixed support at 0 (cantilever, wall on the left)
-            "fixed_right": one fixed support at length (wall on the right)
-
-        Raises:
-            NotImplementedError: a valid combination, but not at the beam
-                ends (e.g. a pin at 2 m).
-            ValueError: any other combination of supports (e.g. two rollers,
-                no supports).
+        All rules about valid support combinations live here; every calculation
+        asks this method first. Raises NotImplementedError for supports not at
+        the ends, ValueError for any other combination (e.g. two rollers).
         """
         kinds = []
         positions = []

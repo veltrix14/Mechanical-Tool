@@ -59,11 +59,10 @@ def test_add_member_returns_index():
     assert truss.add_member("B", "C") == 1
     assert truss.add_member("A", "C") == 2
 
-def test_member_default_steel_values():
+def test_member_has_only_start_and_end():
     triangle = make_triangle()
     member = triangle.members[0]
-    assert member["E"] == 210e9
-    assert member["A"] == 1e-3
+    assert member == {"start_name": "A", "end_name": "B"}
 
 def test_member_length_vertical():
     triangle = make_triangle()
