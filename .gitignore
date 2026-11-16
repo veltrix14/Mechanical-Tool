@@ -1,5 +1,17 @@
+# Python environment and caches
 .mechanics_tool/
 __pycache__/
 *.egg-info/
-media/
 .pytest_cache/
+
+# Manim output
+media/
+
+# Office lock files (created while a Word / PowerPoint file is open)
+~$*
+
+# Personal files, not part of the library
+oop/
+docs/reference_images/
+docs/*.docx
+mechanim/Presentation/
