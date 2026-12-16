@@ -16,8 +16,10 @@ docs/reference_images/
 docs/*.docx
 mechanim/Presentation/
 truss_exercises/
-example/
+examples/
 survey/
 CONTRIBUTING.md
 TODO.md
 CLAUDE.md
+manim course/
+.claude/
