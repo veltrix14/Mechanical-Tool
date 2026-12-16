@@ -1,7 +1,18 @@
-from manim import * 
-from mechanim import * 
+from manim import *
+import numpy as np
 
-class Truss_test(Scene):
+class CircleTest(Scene):
     def construct(self):
-        truss_model = TrussModel()
-        truss = Truss()
+
+        circle = Circle(radius=1,color=GREEN)
+        self.play(FadeIn(circle))
+        self.play(FadeOut(circle))
+        
+        square = Square(side_length=1)
+        square.move_to(ORIGIN)
+        self.play(FadeIn(square))
+
+        self.play(square.animate.shift(RIGHT).set_color(BLUE))
+        self.play(Rotate(square, np.pi/4))
+        
+        self.wait(2)

@@ -1,7 +1,7 @@
-"""Tests for mechanim/analysis.py using hand-calculated textbook cases."""
+"""Tests for mechanim/beam/maths/analysis.py using hand-calculated textbook cases."""
 # TODO: cantilever with end load -> check fixed-end moment = -P*L
 
-from mechanim.analysis import *
+from mechanim.beam.maths.analysis import *
 
 def test_point_load_reactions_load_in_middle():
     RA, RB = simply_supported_point_load_reaction(load=20, load_position = 5, span = 10)

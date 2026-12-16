@@ -1,12 +1,12 @@
-"""Tests for mechanim/truss_sections_solver.py."""
+"""Tests for mechanim/truss/maths/sections.py."""
 
 import pytest
-from mechanim.truss_sections_solver import *
-from mechanim.truss_model import TrussModel
+from mechanim.truss.maths.sections import *
+from mechanim.truss.model import TrussModel
 
 # the joints solver, under a clearer name (its function is just called solve)
-from mechanim.truss_joints_solver import solve as joints_solve
-from mechanim.truss_joints_solver import support_reactions
+from mechanim.truss.maths.joints import solve_method_of_joints as joints_solve
+from mechanim.truss.maths.common import support_reactions
 
 # the Pratt truss from the joints solver tests
 from test_truss_joints_solver import make_pratt
@@ -108,19 +108,19 @@ def test_member_force_from_force_sum():
 # Whole cut
 
 def test_solve_pratt_left_piece():
-    N = solve_method_of_section(make_pratt(), CUT, LEFT)["N"]
+    N = solve_method_of_sections(make_pratt(), CUT, LEFT)["member_forces"]
     assert N[1] == pytest.approx(18000)
     assert N[4] == pytest.approx(-18000)
     assert N[11] == pytest.approx(5656.854, abs=1e-3)
 
 def test_solve_left_and_right_piece_give_the_same():
-    left = solve_method_of_section(make_pratt(), CUT, LEFT)["N"]
-    right = solve_method_of_section(make_pratt(), CUT, RIGHT)["N"]
+    left = solve_method_of_sections(make_pratt(), CUT, LEFT)["member_forces"]
+    right = solve_method_of_sections(make_pratt(), CUT, RIGHT)["member_forces"]
     for member in CUT:
         assert left[member] == pytest.approx(right[member])
 
 def test_solve_steps():
-    steps = solve_method_of_section(make_pratt(), CUT, LEFT)["steps"]
+    steps = solve_method_of_sections(make_pratt(), CUT, LEFT)["steps"]
     assert [step["member"] for step in steps] == [1, 4, 11]
     assert steps[0]["ritter_point"] == pytest.approx((3, 3))
     assert steps[0]["equation"] == "moment"
@@ -129,7 +129,7 @@ def test_solve_steps():
 
 def test_solve_wrong_cut_raises():
     with pytest.raises(ValueError):
-        solve_method_of_section(make_pratt(), [1, 4], LEFT)
+        solve_method_of_sections(make_pratt(), [1, 4], LEFT)
 
 
 # Same result as the joints solver
@@ -141,7 +141,7 @@ def test_solve_wrong_cut_raises():
     (make_roof, [1, 5, 11], ["C", "D", "E", "G", "H"]),
 ])
 def test_same_as_joints_solver(make_truss, cut, piece):
-    sections = solve_method_of_section(make_truss(), cut, piece)["N"]
-    joints = joints_solve(make_truss())["N"]
+    sections = solve_method_of_sections(make_truss(), cut, piece)["member_forces"]
+    joints = joints_solve(make_truss())["member_forces"]
     for member in cut:
         assert sections[member] == pytest.approx(joints[member], abs=1e-6)

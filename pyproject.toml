@@ -11,7 +11,13 @@ requires-python = ">=3.10"
 dependencies = ["manim>=0.18"]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "pytest-xdist"]
 
 [tool.setuptools.packages.find]
 include = ["mechanim*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# run the tests on all CPU cores at once (pytest-xdist): the tests that draw (LaTeX)
+# are slow one after the other; "pytest -n 0" runs them one by one again
+addopts = "-n auto"
