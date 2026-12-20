@@ -1,36 +1,99 @@
 # mechanim
 
-**Animated engineering mechanics for [Manim](https://www.manim.community/).**
+**An object-oriented extension of [Manim](https://www.manim.community/) for animations in
+engineering mechanics.**
 
-mechanim is a Python extension for Manim Community that turns a statics problem into a
-teaching video. You describe a truss in a few lines of Python: its nodes, members,
-supports and loads. mechanim then solves it and animates the solution step by step, the
-way a lecturer would explain it on the board.
+mechanim gives lecturers ready-made mechanical objects: supports, loads, beams and
+trusses. These objects know how to draw themselves, how to calculate their forces and
+how to animate a solution. A lecturer describes a mechanical system in a few lines of
+Python, and mechanim turns it into a teaching video.
 
-![The method of joints, animated by mechanim](docs/images/method_of_joints.gif)
+## Why mechanim?
 
-*The GIF above is the complete video from the quick start below, at three times its speed.*
+Visualisations help students understand abstract concepts. They are especially helpful
+in mechanics, where the flow of forces through a truss or the reactions at a support are
+hard to grasp from static figures alone. Animation tools for this already exist. One of
+them is **Manim** (Mathematical Animation), an open-source Python library in which every
+animation is written as code. Its animations are precise and reproducible, and it is
+flexible enough for mathematics, physics and engineering.
 
-## What it can do
+![Manim's basic building blocks](docs/images/manim_mobjects.png)
 
-For plane trusses, mechanim shows:
+Manim, however, only knows general building blocks: circles, squares, triangles, lines,
+arrows, dots and text. It has **no mechanical objects**. Even a simple pin support has to
+be put together by hand from a triangle, a circle, a line and five short hatch lines:
 
-- **The system**: the real truss with bars, joints, supports and loads, and its
-  abstract model with lines and dots.
-- **Static determinacy**: the check m + r = 2k.
-- **Support reactions**: the moment about the pin first, then ΣFx and ΣFy.
-- **Zero-force members**: found with the two zero-force rules.
-- **The method of joints**: joint by joint, with the force arrows and the equilibrium
-  equations ΣFx = 0 and ΣFy = 0.
-- **The method of sections (Ritter)**: the cut, the Ritter point and one moment
-  equation for each cut member.
-- **The result**: members in red for tension and blue for compression, with a list of
-  all member forces.
-- **Stability and behaviour**: degrees of freedom, mechanisms, a failing member, and
-  a load that changes step by step.
+![A pin support built from Manim's basic shapes](docs/images/pin_support_from_mobjects.png)
 
-The numbers come from mechanim's own solvers, which are tested against hand-calculated
-textbook trusses. The video always shows the correct result.
+In plain Manim, that takes eleven lines of code:
+
+```python
+triangle = Triangle().scale(0.4)
+triangle.move_to(ORIGIN, aligned_edge=UP)
+pin = Circle(radius=0.08)
+line = Line(LEFT * 0.5, RIGHT * 0.5)
+hatches = VGroup()
+for x in np.arange(-0.38, 0.5, 0.2):
+    hatches.add(Line([x, 0, 0], [x - 0.12, -0.12, 0]))
+ground = VGroup(line, hatches)
+ground.next_to(triangle, DOWN, buff=0)
+support = VGroup(triangle, pin, ground)
+support.shift(LEFT * 4)
+```
+
+With mechanim, it is one line:
+
+```python
+support = PinSupport(point=LEFT * 4)
+```
+
+The same object can be placed at any point and turned to any angle:
+
+![Pin, roller and fixed supports at different angles](docs/images/supports.png)
+
+The effort grows quickly with the topic. A complete animation of the method of joints
+needs about 1,950 lines in plain Manim: the model, the solver, the drawing and every
+animation step written by hand. With mechanim, it takes about 15 lines: describe the
+truss, then make one call. This effort is one reason why lecturers rarely create their
+own animations, even though they could help their students.
+
+## Objective
+
+mechanim aims to lower that barrier. Its goals are:
+
+1. **A Manim extension for mechanics** with reusable classes for supports, loads, beams
+   and trusses.
+2. **Animations in a few lines of code**, so that a lecturer with basic Python knowledge
+   and no prior experience with Manim can create them.
+3. **An open-source pip package** with documentation and examples, which other developers
+   can extend.
+
+## Feasibility: trusses first
+
+To test whether this approach works, mechanim was first developed and tested for one
+topic: **plane truss systems**, as taught in the engineering mechanics course
+*Mechanik E* at TU Berlin. For trusses, mechanim covers a complete exercise from the
+exercise sheet:
+- static determinacy
+- support reactions
+- zero-force members
+- member forces with the method of joints and the method of sections
+
+The animations are evaluated in a teaching context, with the lecturer and with students.
+
+## Long-term vision
+
+Trusses are only the first application. The structure of mechanim (a model, the maths
+without Manim, the drawing and the animations, each in its own layer) is designed so that
+further mechanical concepts can be added the same way. Examples are:
+- beams with shear force and bending moment
+- spring systems
+- cables and ropes
+- in the long term, dynamic systems as well as static ones
+
+As an open-source package, mechanim is meant to be a foundation that students, lecturers
+and other developers build on. The long-term goal is a toolkit of mechanical objects and
+animations that helps explain mechanics to students.
 
 ## Installation
 
@@ -48,17 +111,24 @@ pip install git+https://github.com/CodeME-123/Mechanical-Tool.git
 
 This also installs Manim itself.
 
-## Quick start
+## A tour of mechanim
 
-The following scene builds a small truss with four nodes and five members. It puts a pin
-support at A, a roller support at B and a load of 10 kN at C:
+The tour starts with the simplest thing mechanim can do, drawing a truss. Each step then
+adds one idea. All the animations below are made with mechanim alone: a few lines of
+Python per video, without a single hand-made Manim shape.
+
+### 1. Draw a truss
+
+A truss is described as a `TrussModel`: its nodes, members, supports and loads. This one
+has four nodes and five members, a pin support at A, a roller support at B and a load of
+10 kN at C. `Truss` draws the model, and `play_system` lets it appear on screen:
 
 ```python
 from manim import *
 from mechanim import *
 
 
-class QuickStart(Scene):
+class DrawTruss(Scene):
     def construct(self):
         model = TrussModel()
 
@@ -80,31 +150,65 @@ class QuickStart(Scene):
         model.add_support("B", "roller")
         model.add_load("C", Fy=-10)
 
-        # draw the truss, then solve and animate everything with one call
         truss = Truss(model, force_unit="kN")
-        play_method_of_joints(self, truss)
+        play_system(self, truss)
 ```
 
 Render it with Manim (`-p` plays the video, `-ql` uses low quality for a quick preview):
 
 ```bash
-manim -pql quick_start.py QuickStart
+manim -pql draw_truss.py DrawTruss
 ```
 
-`play_method_of_joints` plays the whole solution:
-- **the system** and the static determinacy check
-- **the support reactions**
-- **the zero-force members**
-- **every joint**
-- **the summary**
+![The truss appears: bars, joints, supports and the load](docs/images/draw.gif)
 
-| The system | One joint | The result |
-|---|---|---|
-| ![The truss with its supports and load](docs/images/system.png) | ![Joint A with its forces and equations](docs/images/joint_step.png) | ![Members coloured by tension and compression](docs/images/summary.png) |
+### 2. Solve it
 
-## Build your own lesson
+Drawing is only half of it. mechanim also has its own solvers for the method of joints
+and the method of sections, tested against hand-calculated textbook trusses. One line
+solves the truss. Then the support reactions and all member forces can be shown, with
+tension in red and compression in blue:
 
-Every step of the solution is also a function of its own. Call the steps in your own
+```python
+        truss = Truss(model, force_unit="kN")
+        truss.solve("method_of_joints")
+
+        play_system(self, truss)
+        play_reaction(self, truss)       # free-body diagram and support reactions
+        play_room_on_right(self, truss)  # truss to the left, room for the table
+        play_summary(self, truss)        # all member forces, coloured
+```
+
+![Support reactions and member forces, tension red and compression blue](docs/images/solve.gif)
+
+### 3. Explain the solution step by step
+
+For teaching, the result alone is not enough: students need to see how it is found.
+`play_method_of_joints` solves the truss and explains the whole solution, the way a
+lecturer would on the board:
+- the static determinacy check m + r = 2k
+- the support reactions, calculated on screen
+- the zero-force members
+- every joint, with its force arrows and the equations ΣFx = 0 and ΣFy = 0
+- the summary
+
+```python
+        truss = Truss(model, force_unit="kN")
+        play_method_of_joints(self, truss)
+```
+
+![Joint A with its force arrows and equilibrium equations](docs/images/joint_step.png)
+
+<details>
+<summary>Watch the whole video (about 90 seconds)</summary>
+
+![The method of joints, animated by mechanim](docs/images/method_of_joints.gif)
+
+</details>
+
+### 4. Build your own lesson
+
+Every step of that solution is also a function of its own. Call the steps in your own
 order and add your own pauses and texts in between. For example, you can explain one
 joint and leave the next one to the students:
 
@@ -126,10 +230,10 @@ The `play_` functions show no explanatory text of their own. Sentences, question
 voice-overs stay in your scene, so the same animation works for any course and any
 language.
 
-## Method of sections
+### 5. The method of sections
 
 For the method of sections, name the three cut members and the nodes of the part you
-keep:
+keep. This example uses a larger bridge truss with the nodes A to G:
 
 ```python
         play_method_of_sections(self, truss,
@@ -143,20 +247,81 @@ point, it uses a sum of forces instead.
 
 ![The method of sections with the Ritter point R](docs/images/method_of_sections.png)
 
-## More animations
+### 6. What if a member fails?
+
+Because the truss is an object that knows its own mechanics, mechanim can go beyond the
+exercise sheet. `play_member_failure` removes one member from the truss of step 1. Without
+the diagonal AC, the truss can no longer carry its load: it collapses, then the member
+comes back:
+
+```python
+        play_system(self, truss)
+        play_member_failure(self, truss, ("A", "C"))
+```
+
+![Member AC fails and the truss collapses](docs/images/member_failure.gif)
+
+### 7. When a truss can move: mechanisms
+
+A square without a diagonal has too few members: m + r = 4 + 3 = 7 < 2k = 8.
+`play_mechanism` counts this and shows how the load moves the truss. Every member keeps
+its length:
+
+```python
+        model = TrussModel()
+        model.add_node("A", 0, 0)
+        model.add_node("B", 2, 0)
+        model.add_node("C", 2, 2)
+        model.add_node("D", 0, 2)
+        model.add_member("A", "B")
+        model.add_member("B", "C")
+        model.add_member("C", "D")
+        model.add_member("D", "A")
+        model.add_support("A", "pin")
+        model.add_support("B", "roller")
+        model.add_load("D", Fx=5)
+
+        truss = Truss(model, force_unit="kN")
+        play_system(self, truss)
+        play_mechanism(self, truss)
+```
+
+![A square without a diagonal moves sideways under its load](docs/images/mechanism.gif)
+
+### 8. Grow a truss
+
+A truss on screen can also be changed. `truss.add_node`, `truss.add_member`,
+`truss.add_support` and `truss.add_load` (and the matching `remove_` methods) change the
+model and the drawing together. The changes appear at the next `play_system`. This shows
+how a simple truss is built: start with a triangle, then add one node and two members at
+a time. The truss stays statically determinate:
+
+```python
+        # start: a triangle A, B, C with a pin at A and a roller at B
+        play_system(self, truss)
+        self.play(*truss.make_room_for_motion([(4, 4.5)]))   # room for what comes
+
+        truss.add_node("D", 3, 1.5)
+        truss.add_member("B", "D")
+        truss.add_member("C", "D")
+        play_system(self, truss)
+
+        # ... E, F and G the same way
+
+        play_make_room_for_equations(self, truss)
+        play_determinacy(self, truss)                        # 11 + 3 = 2 · 7
+```
+
+![A truss grows from a triangle, one node and two members at a time](docs/images/growing_truss.gif)
+
+### More animations
 
 | Function | What it shows |
 |---|---|
 | `play_degrees_of_freedom` | Where the degrees of freedom go: nodes, supports, members |
-| `play_mechanism` | A truss that is not stable moves the way its load drives it |
 | `play_move_node`, `play_move_support` | Move a node or roll a roller; the rest follows |
-| `play_member_failure` | One member fails, and the truss shows what happens without it |
 | `play_deformation` | The load at a node changes step by step, and the forces follow |
 | `play_view` | Switch between the real truss and the abstract model |
-
-You can also change a truss between two steps with `truss.add_node`,
-`truss.add_member`, `truss.add_support` and `truss.add_load` (and the matching
-`remove_` methods). The changes appear at the next `play_system`.
 
 ## Package structure
 
