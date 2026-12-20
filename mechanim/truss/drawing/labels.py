@@ -318,8 +318,17 @@ class TrussLabels:
             if np.linalg.norm(shift) < 1e-3 or arrow not in self.submobjects:
                 continue
 
-            # put it back where it is on screen, then slide it to the new spot
             parts = [arrow.label] + ([arrow.label_box] if arrow.label_box is not None else [])
+
+            # to the other side of its arrow: a slide would run over the arrow and the node's
+            # name, so it fades out where it was and fades in on its new spot (the box first,
+            # so its copy is drawn under the text's copy and does not hide it)
+            if line_crosses(Line(old_centre, arrow.label.get_center()), arrow.shaft):
+                for part in reversed(parts):
+                    animations += [FadeOut(part.copy().shift(-shift)), FadeIn(part)]
+                continue
+
+            # put it back where it is on screen, then slide it to the new spot
             for part in parts:
                 part.shift(-shift)
                 animations.append(part.animate.shift(shift))

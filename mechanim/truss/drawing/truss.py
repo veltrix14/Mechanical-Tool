@@ -907,12 +907,14 @@ class Truss(TrussLabels, TrussSectionCut, VGroup):
         label_parts = [part for part in [arrow.label, arrow.label_box] if part is not None]
         others = [part for part in arrow.submobjects if all(part is not label for label in label_parts)]
 
-        # the label keeps its size; it goes where its centre would go if it shrank with
-        # the arrow, and moves further if it would stick out of the screen
+        # the label keeps its size, so it moves with the middle of the shaft it was placed
+        # beside and keeps its gap to the arrow (moving its own centre closer to the joint
+        # would slide the full-size label onto the shorter arrow and the node's name); it
+        # moves further if it would stick out of the screen
         move = np.zeros(3)
         if arrow.label is not None:
-            centre = arrow.label.get_center() + shift
-            move = shift + (centre - about_point) * (scale - 1)
+            shaft_middle = arrow.shaft.get_center() + shift
+            move = shift + (shaft_middle - about_point) * (scale - 1)
             move = move + on_screen_shift(arrow.label.copy().shift(move))
 
         animations = []

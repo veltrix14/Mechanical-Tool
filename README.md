@@ -17,7 +17,7 @@ of mechanics into animated videos in a few lines of code, without knowing how Ma
 underneath. The videos help students, and anyone else learning mechanics, understand the
 concepts more easily.
 
-![A truss member fails and the truss collapses, animated with mechanim](docs/images/member_failure.gif)
+![A truss from an exercise sheet: the real truss, its abstract model, and a failing member, animated with mechanim](docs/images/truss_member_failure.gif)
 
 mechanim gives you:
 - **ready-made mechanical objects**: supports, loads, beams and trusses that draw themselves
