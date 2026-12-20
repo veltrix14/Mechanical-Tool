@@ -23,4 +23,7 @@ TODO.md
 CLAUDE.md
 manim course/
 .claude/
-mechanim/docs/
+mechanim/docs/ 
+# Package build output (python -m build)
+build/
+dist/
